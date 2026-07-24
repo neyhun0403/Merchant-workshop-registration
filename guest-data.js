@@ -442,5 +442,5 @@ window.EMBEDDED_GUESTS = [
 ];
 window.EMBEDDED_CONFIG = {
   "telegramLink": "https://t.me/+Qio-WfUwRHQ5Nzll",
-  "sheetUrl": ""
+  "sheetUrl": "https://script.google.com/macros/s/AKfycbwuSBP80mHQsRl8lu5SEuMt6Ot36UpVbT5NdHA7jzqjXIcbcP3XFfWGcu2-XUB1eiDT/exec"
 };
