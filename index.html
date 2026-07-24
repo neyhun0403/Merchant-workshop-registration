@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ABA Merchant Workshop</title>
+<style>
+  :root{
+    --navy-deep:#0a1420;
+    --navy:#0f2233;
+    --navy-card:#132c40;
+    --teal:#1f5a5e;
+    --teal-bright:#2f8a86;
+    --gold:#cfa250;
+    --gold-bright:#e8c377;
+    --ivory:#f3efe6;
+    --ivory-dim:#b9c3ce;
+    --danger:#c2694f;
+    --radius:18px;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--sans);
+    background:
+      radial-gradient(circle at 15% 0%, #14304a 0%, transparent 45%),
+      radial-gradient(circle at 90% 100%, #163a3c 0%, transparent 50%),
+      linear-gradient(180deg, var(--navy-deep), #0b1a28 60%, var(--navy-deep));
+    color:var(--ivory);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+  }
+
+  .switcher{
+    position:fixed;
+    top:16px; right:16px;
+    display:flex;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:999px;
+    padding:4px;
+    z-index:50;
+    backdrop-filter: blur(6px);
+  }
+  .switcher button{
+    border:none;
+    background:transparent;
+    color:var(--ivory-dim);
+    font-family:var(--sans);
+    font-size:12px;
+    letter-spacing:0.06em;
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .switcher button.active{
+    background:linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color:#241a08;
+    font-weight:600;
+  }
+
+  header.top{
+    text-align:center;
+    margin:38px 0 28px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+  h1.event-title{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(24px,5vw,34px);
+    margin:0;
+    color:var(--ivory);
+  }
+  .event-title[contenteditable]:focus{outline:1px dashed var(--gold); border-radius:4px;}
+  h1.event-title sup{
+    font-size:0.5em;
+    vertical-align:super;
+  }
+  .sub{
+    color:var(--ivory-dim);
+    font-size:13px;
+    margin-top:8px;
+  }
+
+  /* ---------- GUEST VIEW ---------- */
+  .stage{
+    width:100%;
+    max-width:420px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .lookup-card{
+    width:100%;
+    background:linear-gradient(160deg, var(--navy-card), #0e2130);
+    border:1px solid rgba(207,162,80,0.25);
+    border-radius:var(--radius);
+    padding:28px 24px 24px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
+  }
+  label.field-label{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ivory-dim);
+    margin-bottom:8px;
+  }
+  input#staffIdInput, .guest-input{
+    width:100%;
+    padding:18px 18px;
+    font-size:20px;
+    letter-spacing:0.02em;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:14px;
+    color:var(--ivory);
+    font-family:var(--sans);
+    transition:border-color .2s;
+  }
+  input#staffIdInput:focus, .guest-input:focus{
+    outline:none;
+    border-color:var(--gold);
+  }
+  input#staffIdInput::placeholder, .guest-input::placeholder{color:#5f7080;}
+
+  button.primary{
+    margin-top:20px;
+    width:100%;
+    padding:18px 16px;
+    background:linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color:#241a08;
+    border:none;
+    border-radius:14px;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  button.primary:hover{ transform:translateY(-1px); box-shadow:0 10px 24px -10px rgba(207,162,80,0.5); }
+  button.primary:active{ transform:translateY(0); }
+
+  .hint{
+    margin-top:14px;
+    font-size:12px;
+    color:var(--ivory-dim);
+    text-align:center;
+  }
+
+  /* result reveal - boarding pass style */
+  .pass{
+    width:100%;
+    margin-top:22px;
+    position:relative;
+    background:linear-gradient(155deg,#123a3d, #0d2a2c);
+    border-radius:var(--radius);
+    border:1px solid rgba(207,162,80,0.35);
+    overflow:hidden;
+    display:none;
+    animation: rise .5s ease;
+  }
+  .pass.show{display:block;}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .pass-main{
+    padding:26px 24px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .vip-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color:#241a08;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    padding:5px 12px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .pass-eyebrow{
+    font-family:var(--serif);
+    font-size:19px;
+    line-height:1.4;
+    font-weight:400;
+    letter-spacing:0.01em;
+    color:var(--gold-bright);
+    margin-bottom:14px;
+  }
+  .pass-tablewrap{
+    display:flex;
+    align-items:flex-end;
+    gap:14px;
+  }
+  .pass-tablewrap .lbl{
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ivory-dim);
+    margin-bottom:8px;
+  }
+  .pass-tablenum{
+    font-family:var(--serif);
+    font-size:64px;
+    line-height:1;
+    color:var(--gold-bright);
+    text-shadow:0 4px 24px rgba(232,195,119,0.25);
+  }
+  .perforation{
+    position:relative;
+    height:0;
+    border-top:2px dashed rgba(243,239,230,0.25);
+    margin:0 0;
+  }
+  .perforation::before, .perforation::after{
+    content:"";
+    position:absolute;
+    top:-11px;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--navy-deep);
+  }
+  .perforation::before{left:-11px;}
+  .perforation::after{right:-11px;}
+  .pass-foot{
+    padding:16px 24px 22px;
+    font-size:12.5px;
+    color:var(--ivory-dim);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .pass-foot .seal{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:1px solid rgba(207,162,80,0.5);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);
+    font-size:13px;
+    color:var(--gold-bright);
+  }
+
+  .fallback{
+    width:100%;
+    margin-top:22px;
+    padding:24px;
+    border-radius:var(--radius);
+    border:1px solid rgba(194,105,79,0.35);
+    background:linear-gradient(155deg, #2a1a16, #1a1310);
+    display:none;
+    animation: rise .5s ease;
+    text-align:center;
+  }
+  .fallback.show{display:block;}
+  .fallback .icon{font-size:26px; margin-bottom:8px;}
+  .fallback p{margin:0; color:var(--ivory); font-size:15px; line-height:1.5;}
+
+  /* ---------- ADMIN VIEW ---------- */
+  .admin-wrap{
+    width:100%;
+    max-width:760px;
+    display:none;
+    flex-direction:column;
+    gap:22px;
+  }
+  .admin-wrap.show{display:flex;}
+  .panel{
+    background:var(--navy-card);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:var(--radius);
+    padding:22px 22px 24px;
+  }
+  .panel h2{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:18px;
+    margin:0 0 4px;
+    color:var(--gold-bright);
+  }
+  .panel .desc{
+    font-size:12.5px;
+    color:var(--ivory-dim);
+    margin:0 0 14px;
+  }
+  textarea#csvInput{
+    width:100%;
+    min-height:180px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px;
+    color:var(--ivory);
+    font-family:'Courier New', monospace;
+    font-size:13px;
+    padding:14px;
+    resize:vertical;
+  }
+  textarea#csvInput:focus{outline:none; border-color:var(--gold);}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center;}
+  button.secondary{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.18);
+    color:var(--ivory);
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--gold);}
+  button.gold-outline{
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .status{
+    margin-top:12px;
+    font-size:13px;
+    padding:10px 14px;
+    border-radius:8px;
+    display:none;
+  }
+  .status.show{display:block;}
+  .status.ok{background:rgba(47,138,134,0.15); border:1px solid rgba(47,138,134,0.4); color:#a9dcd9;}
+  .status.warn{background:rgba(194,105,79,0.15); border:1px solid rgba(194,105,79,0.4); color:#f0b8a4;}
+
+  .grid10{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:10px;
+    margin-top:16px;
+  }
+  .tcard{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .tcard .tnum{
+    font-family:var(--serif);
+    color:var(--gold-bright);
+    font-size:13px;
+    margin-bottom:6px;
+    letter-spacing:0.05em;
+  }
+  .tcard ol{
+    margin:0; padding-left:16px;
+    font-size:11.5px;
+    color:var(--ivory-dim);
+    line-height:1.6;
+  }
+
+  .qr-flex{
+    display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; margin-top:8px;
+  }
+  input#pageUrl{
+    flex:1; min-width:220px;
+    padding:12px 14px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px;
+    color:var(--ivory);
+    font-size:13px;
+  }
+  input#pageUrl:focus{outline:none; border-color:var(--gold);}
+  #qrBox{
+    width:220px; text-align:center;
+  }
+  #qrImg{
+    width:200px; height:200px;
+    border-radius:10px;
+    background:#fff;
+    padding:10px;
+    display:none;
+  }
+  a#downloadQr{
+    display:inline-block;
+    margin-top:10px;
+    font-size:12px;
+    color:var(--gold-bright);
+    text-decoration:none;
+    border-bottom:1px dotted var(--gold-bright);
+  }
+
+  footer{
+    margin-top:40px;
+    font-size:11px;
+    color:#54636f;
+    text-align:center;
+    max-width:420px;
+  }
+
+  a.telegram-cta{
+    display:block;
+    width:100%;
+    text-decoration:none;
+    text-align:center;
+    padding:20px 16px;
+    margin-top:6px;
+    background:linear-gradient(135deg, #2AABEE, #229ED9);
+    color:#ffffff;
+    border-radius:14px;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    box-shadow:0 0 0 0 rgba(42,171,238,0.55);
+    animation: telegramPulse 2.2s infinite;
+  }
+  a.telegram-cta:hover{ transform:translateY(-1px); }
+  @keyframes telegramPulse{
+    0%{ box-shadow:0 0 0 0 rgba(42,171,238,0.55); }
+    70%{ box-shadow:0 0 0 14px rgba(42,171,238,0); }
+    100%{ box-shadow:0 0 0 0 rgba(42,171,238,0); }
+  }
+  .telegram-required{
+    background:rgba(42,171,238,0.12);
+    border:1px solid rgba(42,171,238,0.4);
+    color:#8fd4f7;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:8px 14px;
+    border-radius:999px;
+    display:inline-block;
+    margin-bottom:16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="switcher" id="viewSwitcher" style="display:none;">
+  <button id="btnGuest" class="active">Guest</button>
+  <button id="btnAdmin">Admin</button>
+</div>
+
+<header class="top">
+  <h1 class="event-title" id="eventTitle" contenteditable="true" spellcheck="false">Welcome to ABA Merchant Workshop-1<sup>st</sup> Aug'26!</h1>
+  <div class="sub" id="headerSub">Please register your attendance</div>
+</header>
+
+<!-- GUEST VIEW -->
+<div class="stage" id="guestView">
+
+  <!-- SCREEN 1: Registration -->
+  <div class="lookup-card" id="screenRegister">
+    <label class="field-label" for="regStaffId">Staff ID</label>
+    <input id="regStaffId" class="guest-input" type="text" placeholder="" autocomplete="off" inputmode="numeric" maxlength="6">
+    <label class="field-label" for="regName" style="margin-top:18px;">Full Name</label>
+    <input id="regName" class="guest-input" type="text" placeholder="" autocomplete="off">
+    <label class="field-label" for="regBranch" style="margin-top:18px;">Branch Code</label>
+    <input id="regBranch" class="guest-input" type="text" placeholder="" autocomplete="off" inputmode="numeric" maxlength="3">
+    <button class="primary" id="submitRegBtn">Submit</button>
+    <div class="hint" id="regHint"></div>
+  </div>
+
+  <div class="pass" id="passResult">
+    <div class="pass-main">
+      <div class="vip-badge">★ VIP</div>
+      <div class="pass-eyebrow" id="passEyebrow">🌟 A Warm Welcome to Our Chiefs and Senior Leaders 🌟</div>
+      <div class="pass-tablewrap">
+        <div>
+          <div class="lbl">Your Table</div>
+          <div class="pass-tablenum" id="passTable">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="perforation"></div>
+    <div class="pass-foot">
+      <span>Please proceed to your seat, after joined telegram group</span>
+      <span class="seal">VIP</span>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Telegram join (shown for non-VIP directly, or right after a VIP sees their seat) -->
+  <div class="lookup-card" id="screenTelegram" style="display:none; text-align:center;">
+    <span class="telegram-required">Action Required</span>
+    <div style="font-size:26px; margin-bottom:10px;" id="telegramIcon">✅</div>
+    <div style="font-family:var(--serif); font-size:19px; color:var(--ivory); margin-bottom:6px;" id="telegramHeadline"></div>
+    <div class="hint" style="margin-bottom:18px; font-size:13.5px;" id="telegramSubtext">Please join our Telegram group — this is required to receive event updates and announcements.</div>
+    <a id="telegramBtn" class="telegram-cta" href="#" target="_blank" rel="noopener">📩 Join Telegram Group</a>
+    <div class="hint" id="noTelegramHint" style="display:none; margin-top:14px;">Telegram link not yet set up — please check with the event organizer.</div>
+  </div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div class="admin-wrap" id="adminView">
+
+  <div class="panel">
+    <h2>Event Settings</h2>
+    <p class="desc">Set your Telegram group link and (optionally) a data collection URL to record attendance centrally. See setup instructions below the form — pick whichever backend your bank allows (Google Sheets or Microsoft Power Automate); both use the same field.</p>
+    <label class="field-label" for="telegramUrlInput">Telegram Group Link</label>
+    <input id="telegramUrlInput" type="text" placeholder="https://t.me/yourgroup" style="width:100%;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:var(--ivory);font-size:13px;margin-bottom:14px;">
+    <label class="field-label" for="sheetUrlInput">Data Collection URL (optional)</label>
+    <input id="sheetUrlInput" type="text" placeholder="Google Apps Script or Power Automate URL" style="width:100%;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:var(--ivory);font-size:13px;">
+    <div class="row">
+      <button class="gold-outline" id="saveSettingsBtn">Save Settings</button>
+    </div>
+    <div class="status" id="settingsStatusBox"></div>
+
+    <details style="margin-top:16px; font-size:12.5px; color:var(--ivory-dim);">
+      <summary style="cursor:pointer; color:var(--gold-bright);">Option A: Google Sheets setup (~5 min)</summary>
+      <ol style="padding-left:18px; line-height:1.7;">
+        <li>Create a new Google Sheet. Add headers in row 1: <code>Timestamp, Staff ID, Name, Branch Code, VIP, Table</code></li>
+        <li>Go to Extensions → Apps Script, delete any starter code, and paste the script below.</li>
+        <li>Click Deploy → New deployment → type "Web app". Set "Execute as" to yourself, and "Who has access" to "Anyone".</li>
+        <li>Click Deploy, authorize access, then copy the Web App URL it gives you.</li>
+        <li>Paste that URL into "Data Collection URL" above and click Save Settings.</li>
+      </ol>
+      <div style="margin:10px 0 4px; color:var(--gold-bright);">Apps Script code to paste:</div>
+      <pre style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:12px; font-size:11px; overflow-x:auto; white-space:pre-wrap; color:var(--ivory-dim);">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp,
+    data.staffId,
+    data.name,
+    data.branch,
+    data.vip,
+    data.table
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </details>
+
+    <details style="margin-top:12px; font-size:12.5px; color:var(--ivory-dim);">
+      <summary style="cursor:pointer; color:var(--gold-bright);">Option B: Microsoft Power Automate setup (~10 min)</summary>
+      <ol style="padding-left:18px; line-height:1.7;">
+        <li>In your Excel file ("ABA Merchant Workshop Attendance List.xlsx"), add three more columns to your Table so the headers read: <code>No., Timestamp, Name, Staff ID, Branch Code, VIP, Table</code></li>
+        <li style="margin-top:6px;">Optional: in column A ("No."), enter the formula <code>=ROW()-1</code> in the first data row and it will auto-fill down as new rows are added — so Power Automate doesn't need to fill it.</li>
+        <li style="margin-top:6px;">Go to <a href="https://make.powerautomate.com" target="_blank" style="color:var(--gold-bright);">make.powerautomate.com</a> and sign in with your work Microsoft 365 account.</li>
+        <li>Create a new flow: "Automated cloud flow" → skip the trigger suggestion → search for and choose trigger <strong>"When a HTTP request is received"</strong>.</li>
+        <li>In the trigger, paste this into "Request Body JSON Schema":
+          <pre style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; font-size:11px; overflow-x:auto; white-space:pre-wrap;">{
+  "type": "object",
+  "properties": {
+    "timestamp": {"type": "string"},
+    "staffId": {"type": "string"},
+    "name": {"type": "string"},
+    "branch": {"type": "string"},
+    "vip": {"type": "string"},
+    "table": {"type": "string"}
+  }
+}</pre>
+        </li>
+        <li>Add a new step: search "Excel Online (Business)" → action <strong>"Add a row into a table"</strong>. Set Location to your SharePoint site (ababank365), Document Library to the folder your file is in, File to "ABA Merchant Workshop Attendance List.xlsx", and Table to your table name.</li>
+        <li>Map each field from the trigger's dynamic content into the matching column: <code>Timestamp</code> ← <em>timestamp</em>, <code>Name</code> ← <em>name</em>, <code>Staff ID</code> ← <em>staffId</em>, <code>Branch Code</code> ← <em>branch</em>, <code>VIP</code> ← <em>vip</em>, <code>Table</code> ← <em>table</em>. Leave "No." unmapped if you used the auto-fill formula.</li>
+        <li>Save the flow. Click back into the trigger step — it now shows an <strong>HTTP POST URL</strong>. Copy it.</li>
+        <li>Paste that URL into "Data Collection URL" above and click Save Settings.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2>Guest List</h2>
+    <p class="desc">Paste your list as CSV: <code>StaffID,Name,Table</code> — one guest per line, 8 guests per table (1–11). A header row is optional.</p>
+    <textarea id="csvInput" placeholder="StaffID,Name,Table
+ST-1001,Sokha Chan,1
+ST-1002,Dara Pich,1
+..."></textarea>
+    <div class="row">
+      <button class="secondary" id="loadSampleBtn">Load Sample Data</button>
+      <button class="gold-outline" id="saveListBtn">Save List</button>
+      <button class="secondary" id="downloadDataBtn">Download guest-data.js</button>
+      <span id="countLabel" style="font-size:12px;color:var(--ivory-dim);"></span>
+    </div>
+    <div class="status" id="statusBox"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Table Preview</h2>
+    <p class="desc">Review guests grouped by table before printing signage.</p>
+    <div class="grid10" id="tablePreview"></div>
+  </div>
+
+  <div class="panel">
+    <h2>QR Code</h2>
+    <p class="desc">Once this page is published (e.g. hosted on your intranet, a link-sharing service, or GitHub Pages), paste that URL below to generate a printable QR code. Every guest scans the same code. <strong>Important:</strong> upload both <code>vip-seating-lookup.html</code> (rename it to <code>index.html</code>) and the <code>guest-data.js</code> file together — the site needs both to show real seat assignments once it's hosted outside Claude.</p>
+    <div class="qr-flex">
+      <input id="pageUrl" type="text" placeholder="https://your-hosted-link.com/vip-seating-lookup.html">
+      <button class="gold-outline" id="genQrBtn" style="align-self:flex-start;">Generate QR</button>
+      <div id="qrBox">
+        <img id="qrImg" alt="QR code">
+        <br>
+        <a id="downloadQr" href="#" download="vip-seating-qr.png" style="display:none;">Download QR image</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<script>
+window.EMBEDDED_CONFIG = window.EMBEDDED_CONFIG || {"telegramLink":"https://t.me/+Qio-WfUwRHQ5Nzll","sheetUrl":""};
+</script>
+<script>
+window.EMBEDDED_GUESTS = window.EMBEDDED_GUESTS || [{"id": "2014", "name": "Zhiger Atchabarov", "table": 1}, {"id": "2002", "name": "Sanzhar Abdullayev", "table": 1}, {"id": "2004", "name": "Babu Ram Gyawali", "table": 1}, {"id": "2005", "name": "Bibhu Pandey", "table": 1}, {"id": "2013", "name": "Igor Zimarev", "table": 1}, {"id": "3103", "name": "THEAM Romny", "table": 1}, {"id": "3285", "name": "LY Vithiea", "table": 1}, {"id": "4104", "name": "CHHUN Vichet", "table": 1}, {"id": "16752", "name": "HUOT Chanthida", "table": 2}, {"id": "4171", "name": "SAR Chanrith", "table": 2}, {"id": "6586", "name": "SEM Lida", "table": 2}, {"id": "5648", "name": "PLONG Malypoeur", "table": 2}, {"id": "18132", "name": "PHAL Tipdarath", "table": 2}, {"id": "2021", "name": "Bekzod Ruzmetov", "table": 2}, {"id": "5656", "name": "HEAN Polinda", "table": 2}, {"id": "2060", "name": "ZHING Quei Lim", "table": 2}, {"id": "5086", "name": "Chea Pagnchanak", "table": 3}, {"id": "3022", "name": "YUN Bunnuch", "table": 3}, {"id": "2046", "name": "Beissov Ruslan", "table": 3}, {"id": "23379", "name": "SIM Ponnarattanine", "table": 3}, {"id": "3059", "name": "TEP Solakhena", "table": 3}, {"id": "5657", "name": "DO Sinat", "table": 3}, {"id": "3481", "name": "LENG Sokthearin", "table": 3}, {"id": "2038", "name": "KATROLIA Varun Kumar Kailash", "table": 3}, {"id": "16628", "name": "KAK Sovanny", "table": 4}, {"id": "3337", "name": "PREAP Sopheap", "table": 4}, {"id": "6748", "name": "MEAS Chanreaksmey", "table": 4}, {"id": "21171", "name": "NEANG Sovatey", "table": 4}, {"id": "3314", "name": "UY Bona", "table": 4}, {"id": "3745", "name": "LENG Dina", "table": 4}, {"id": "3272", "name": "CHHOR Chhun Hong", "table": 4}, {"id": "5554", "name": "PROEUNG Rithy", "table": 4}, {"id": "3311", "name": "CHOUB Pagna", "table": 5}, {"id": "3312", "name": "SOM Saksamret", "table": 5}, {"id": "3064", "name": "SAM Monika", "table": 5}, {"id": "3761", "name": "LY Kimlin", "table": 5}, {"id": "12378", "name": "LAN Sinnita", "table": 5}, {"id": "6818", "name": "PHAL Sreypov", "table": 5}, {"id": "3331", "name": "LY Chetra", "table": 5}, {"id": "3462", "name": "VEN Vichetphal", "table": 5}, {"id": "12854", "name": "UNG Puthika", "table": 6}, {"id": "3999", "name": "NAK Rattanak", "table": 6}, {"id": "3148", "name": "RONN Sotharith", "table": 6}, {"id": "4473", "name": "NEOU Sereyratha", "table": 6}, {"id": "3643", "name": "THAN Nhak", "table": 6}, {"id": "3131", "name": "KONG Sokvitou", "table": 6}, {"id": "3318", "name": "NIL Thanrath", "table": 6}, {"id": "7025", "name": "YONG Narith", "table": 6}, {"id": "7142", "name": "NETH Chesda", "table": 7}, {"id": "3247", "name": "LY Malis", "table": 7}, {"id": "3280", "name": "PHAL Theany", "table": 7}, {"id": "20333", "name": "MUTH Marina", "table": 7}, {"id": "4034", "name": "MOEU Tal", "table": 7}, {"id": "3647", "name": "SENG Socheata", "table": 7}, {"id": "3223", "name": "SRON Borey", "table": 7}, {"id": "19689", "name": "MAO Socheat", "table": 7}, {"id": "12241", "name": "MORK Sereyphat", "table": 8}, {"id": "6688", "name": "KAYCHEA Sovisal", "table": 8}, {"id": "7150", "name": "LIM Sokhay", "table": 8}, {"id": "8653", "name": "TEP Sokheng", "table": 8}, {"id": "3179", "name": "DARUN Chakriya", "table": 8}, {"id": "16877", "name": "CHHOR Kongkhaing", "table": 8}, {"id": "23132", "name": "KANG Sophino", "table": 8}, {"id": "7948", "name": "POL Sophy", "table": 8}, {"id": "14993", "name": "CHORN Dalis", "table": 9}, {"id": "3219", "name": "YENG Davy", "table": 9}, {"id": "9404", "name": "SOUK Bora", "table": 9}, {"id": "4369", "name": "MOEUN Mach", "table": 9}, {"id": "21644", "name": "CHHIN Thearak", "table": 9}, {"id": "15150", "name": "OU Veasna", "table": 9}, {"id": "21003", "name": "LEK Somnea", "table": 9}, {"id": "3377", "name": "HENG Phakdey", "table": 9}, {"id": "3710", "name": "SEK Chenda", "table": 10}, {"id": "6689", "name": "HOR Vantha", "table": 10}, {"id": "26357", "name": "HING Chantha", "table": 10}, {"id": "3807", "name": "SAO Veasna", "table": 10}, {"id": "3386", "name": "HUOR Try", "table": 10}, {"id": "3174", "name": "MEAS Campho", "table": 10}, {"id": "3711", "name": "TRY Samnang", "table": 10}, {"id": "14424", "name": "CHHOM Sokhom", "table": 10}, {"id": "8910", "name": "UL Sengva", "table": 11}, {"id": "3140", "name": "AING Sophunny", "table": 11}, {"id": "3193", "name": "LUON Kimlean", "table": 11}, {"id": "3227", "name": "HUT Ravy", "table": 11}, {"id": "3708", "name": "BOURN Mongkol", "table": 11}, {"id": "3087", "name": "HUOT Sihavorin", "table": 11}, {"id": "3289", "name": "YOAN Kim Yean", "table": 11}, {"id": "12846", "name": "THANG Nora", "table": 11}];
+</script>
+<script src="guest-data.js" onerror="console.warn('guest-data.js not found — using storage or sample data instead')"></script>
+<script>
+(function(){
+  const STORAGE_KEY = 'vip-guest-list-v4';
+  const TITLE_KEY = 'vip-event-title-v1';
+  const NUM_TABLES = 11;
+  const GUESTS_PER_TABLE = 8;
+  let guestList = []; // {id, name, table}
+
+  // ---------- storage helpers ----------
+  async function loadList(){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      if(res && res.value){
+        guestList = JSON.parse(res.value);
+      } else if(window.EMBEDDED_GUESTS && window.EMBEDDED_GUESTS.length){
+        guestList = window.EMBEDDED_GUESTS;
+      } else {
+        guestList = sampleData();
+        await saveListToStorage();
+      }
+    }catch(e){
+      // window.storage isn't available on a standalone hosted site — use the
+      // baked-in guest-data.js file if present, otherwise fall back to sample data
+      if(window.EMBEDDED_GUESTS && window.EMBEDDED_GUESTS.length){
+        guestList = window.EMBEDDED_GUESTS;
+      } else {
+        guestList = sampleData();
+      }
+    }
+    renderCsvFromList();
+    renderPreview();
+  }
+
+  async function saveListToStorage(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(guestList), true);
+    }catch(e){
+      console.error('Storage save failed', e);
+    }
+  }
+
+  async function loadTitle(){
+    try{
+      const res = await window.storage.get(TITLE_KEY, true);
+      if(res && res.value){
+        document.getElementById('eventTitle').textContent = res.value;
+      }
+    }catch(e){}
+  }
+  async function saveTitle(text){
+    try{ await window.storage.set(TITLE_KEY, text, true); }catch(e){}
+  }
+
+  // ---------- event config (telegram link + sheet url) ----------
+  const CONFIG_KEY = 'vip-event-config-v1';
+  let eventConfig = {telegramLink:'', sheetUrl:''};
+
+  async function loadConfig(){
+    try{
+      const res = await window.storage.get(CONFIG_KEY, true);
+      if(res && res.value){
+        eventConfig = JSON.parse(res.value);
+      } else if(window.EMBEDDED_CONFIG){
+        eventConfig = window.EMBEDDED_CONFIG;
+      }
+    }catch(e){
+      if(window.EMBEDDED_CONFIG) eventConfig = window.EMBEDDED_CONFIG;
+    }
+    document.getElementById('telegramUrlInput').value = eventConfig.telegramLink || '';
+    document.getElementById('sheetUrlInput').value = eventConfig.sheetUrl || '';
+    document.getElementById('telegramBtn').href = eventConfig.telegramLink || '#';
+  }
+
+  async function saveConfig(){
+    eventConfig = {
+      telegramLink: document.getElementById('telegramUrlInput').value.trim(),
+      sheetUrl: document.getElementById('sheetUrlInput').value.trim()
+    };
+    document.getElementById('telegramBtn').href = eventConfig.telegramLink || '#';
+    const statusBox = document.getElementById('settingsStatusBox');
+    try{
+      await window.storage.set(CONFIG_KEY, JSON.stringify(eventConfig), true);
+      statusBox.className = 'status show ok';
+      statusBox.textContent = 'Settings saved. Remember to click "Download guest-data.js" so these carry over to your hosted site.';
+    }catch(e){
+      statusBox.className = 'status show warn';
+      statusBox.textContent = 'Could not save to live storage here, but the values will still be included when you click "Download guest-data.js".';
+    }
+  }
+
+  // ---------- attendance logging ----------
+  function getTimestampGMT7(){
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Phnom_Penh',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach(p => map[p.type] = p.value);
+    return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second}`;
+  }
+
+  async function logAttendance(record){
+    if(!eventConfig.sheetUrl) return; // no Power Automate URL configured, skip silently
+    try{
+      await fetch(eventConfig.sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(record)
+      });
+    }catch(e){
+      console.error('Attendance log failed', e);
+    }
+  }
+
+  function sampleData(){
+    const list = [];
+    const total = NUM_TABLES * GUESTS_PER_TABLE;
+    for(let i=1;i<=total;i++){
+      const table = Math.ceil(i/GUESTS_PER_TABLE);
+      const id = 'ST-' + (1000+i);
+      list.push({id, name: 'Guest ' + i, table});
+    }
+    return list;
+  }
+
+  // ---------- CSV parsing ----------
+  function parseCsv(text){
+    const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0);
+    const result = [];
+    for(const line of lines){
+      const parts = line.split(',').map(p=>p.trim());
+      if(parts.length < 3) continue;
+      const [id, name, tableStr] = parts;
+      if(/staffid/i.test(id) && /name/i.test(name)) continue; // skip header
+      const table = parseInt(tableStr, 10);
+      if(!id || !name || isNaN(table)) continue;
+      result.push({id, name, table});
+    }
+    return result;
+  }
+
+  function toCsv(list){
+    return 'StaffID,Name,Table\n' + list.map(g=>`${g.id},${g.name},${g.table}`).join('\n');
+  }
+
+  function renderCsvFromList(){
+    document.getElementById('csvInput').value = toCsv(guestList);
+    document.getElementById('countLabel').textContent = guestList.length + ' guests loaded';
+  }
+
+  function validateList(list){
+    const issues = [];
+    const idCounts = {};
+    const tableCounts = {};
+    list.forEach(g=>{
+      idCounts[g.id] = (idCounts[g.id]||0)+1;
+      tableCounts[g.table] = (tableCounts[g.table]||0)+1;
+      if(g.table < 1 || g.table > NUM_TABLES) issues.push(`"${g.id}" has an invalid table number (${g.table}). Valid range is 1–${NUM_TABLES}.`);
+    });
+    Object.entries(idCounts).forEach(([id,count])=>{
+      if(count>1) issues.push(`Staff ID "${id}" appears ${count} times.`);
+    });
+    for(let t=1;t<=NUM_TABLES;t++){
+      const count = tableCounts[t]||0;
+      if(count !== GUESTS_PER_TABLE) issues.push(`Table ${t} has ${count} guest(s) (expected ${GUESTS_PER_TABLE}).`);
+    }
+    return issues;
+  }
+
+  function renderPreview(){
+    const preview = document.getElementById('tablePreview');
+    preview.innerHTML = '';
+    for(let t=1;t<=NUM_TABLES;t++){
+      const guests = guestList.filter(g=>g.table===t).sort((a,b)=>a.id.localeCompare(b.id));
+      const card = document.createElement('div');
+      card.className = 'tcard';
+      const namesHtml = guests.map(g=>`<li>${escapeHtml(g.name)}</li>`).join('');
+      card.innerHTML = `<div class="tnum">Table ${t} · ${guests.length}/${GUESTS_PER_TABLE}</div><ol>${namesHtml}</ol>`;
+      preview.appendChild(card);
+    }
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---------- Registration (screen 1) ----------
+  async function submitRegistration(){
+    const staffId = document.getElementById('regStaffId').value.trim();
+    const name = document.getElementById('regName').value.trim();
+    const branch = document.getElementById('regBranch').value.trim();
+    const statusHint = document.getElementById('regHint');
+
+    if(!staffId || !name || !branch){
+      statusHint.textContent = 'Please fill in Staff ID, Name, and Branch Code.';
+      statusHint.style.color = '#f0b8a4';
+      return;
+    }
+
+    // refresh list in case admin updated it from another device
+    try{
+      const res = await window.storage.get(STORAGE_KEY, true);
+      if(res && res.value) guestList = JSON.parse(res.value);
+    }catch(e){}
+
+    const match = guestList.find(g => g.id.toLowerCase() === staffId.toLowerCase());
+    const isVip = !!match;
+
+    logAttendance({
+      timestamp: getTimestampGMT7(),
+      staffId, name, branch,
+      vip: isVip ? 'Y' : 'N',
+      table: isVip ? match.table : ''
+    });
+
+    document.getElementById('screenRegister').style.display = 'none';
+
+    if(isVip){
+      document.getElementById('passEyebrow').textContent = '🌟 A Warm Welcome to Our Chiefs and Senior Leaders 🌟 ' + match.name;
+      document.getElementById('passTable').textContent = match.table;
+      document.getElementById('passResult').classList.add('show');
+      document.getElementById('headerSub').textContent = '';
+      document.getElementById('telegramIcon').textContent = '✅';
+      document.getElementById('telegramHeadline').textContent = '';
+      document.getElementById('telegramSubtext').innerHTML = '<strong>Mandatory!</strong> Please join our Telegram channel to receive event updates and announcements.';
+    } else {
+      const nameParts = name.split(/\s+/).filter(Boolean);
+      const lastName = nameParts.length ? nameParts[nameParts.length - 1] : name;
+      document.getElementById('headerSub').textContent = 'Thank you for registering';
+      document.getElementById('telegramIcon').textContent = '🙏';
+      document.getElementById('telegramHeadline').innerHTML = '<strong>Welcome ' + lastName + '!</strong> We are cordially delighted to have you join this workshop';
+      document.getElementById('telegramSubtext').innerHTML = 'Kindly select any available seat, except those designated with a label number.<br><br><strong>Mandatory-</strong> Please join our Telegram group to receive event updates and announcements.';
+    }
+    document.getElementById('screenTelegram').style.display = 'block';
+  }
+
+  // ---------- View switching ----------
+  function showGuest(){
+    document.getElementById('guestView').style.display = 'flex';
+    document.getElementById('adminView').classList.remove('show');
+    document.getElementById('btnGuest').classList.add('active');
+    document.getElementById('btnAdmin').classList.remove('active');
+  }
+  function showAdmin(){
+    document.getElementById('guestView').style.display = 'none';
+    document.getElementById('adminView').classList.add('show');
+    document.getElementById('btnAdmin').classList.add('active');
+    document.getElementById('btnGuest').classList.remove('active');
+    renderPreview();
+  }
+
+  // ---------- Admin actions ----------
+  async function saveListAction(){
+    const parsed = parseCsv(document.getElementById('csvInput').value);
+    const statusBox = document.getElementById('statusBox');
+    if(parsed.length === 0){
+      statusBox.className = 'status show warn';
+      statusBox.textContent = 'No valid rows found. Use format: StaffID,Name,Table';
+      return;
+    }
+    const issues = validateList(parsed);
+    guestList = parsed;
+    await saveListToStorage();
+    renderPreview();
+    document.getElementById('countLabel').textContent = guestList.length + ' guests loaded';
+    if(issues.length){
+      statusBox.className = 'status show warn';
+      statusBox.innerHTML = 'Saved with warnings:<br>' + issues.slice(0,8).map(escapeHtml).join('<br>') + (issues.length>8 ? `<br>...and ${issues.length-8} more`:'');
+    } else {
+      statusBox.className = 'status show ok';
+      statusBox.textContent = `Saved. ${guestList.length} guests across 10 tables — all clear.`;
+    }
+  }
+
+  function loadSample(){
+    guestList = sampleData();
+    renderCsvFromList();
+    renderPreview();
+    const statusBox = document.getElementById('statusBox');
+    statusBox.className = 'status show ok';
+    statusBox.textContent = 'Sample data loaded into the editor. Click "Save List" to publish it.';
+  }
+
+  function generateQr(){
+    const url = document.getElementById('pageUrl').value.trim();
+    if(!url){
+      alert('Paste the hosted page URL first.');
+      return;
+    }
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=8&data=' + encodeURIComponent(url);
+    const img = document.getElementById('qrImg');
+    img.src = qrUrl;
+    img.style.display = 'block';
+    const dl = document.getElementById('downloadQr');
+    dl.href = qrUrl;
+    dl.style.display = 'inline-block';
+  }
+
+  function downloadGuestData(){
+    const content =
+      'window.EMBEDDED_GUESTS = ' + JSON.stringify(guestList, null, 2) + ';\n' +
+      'window.EMBEDDED_CONFIG = ' + JSON.stringify(eventConfig, null, 2) + ';\n';
+    const blob = new Blob([content], {type:'text/javascript'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'guest-data.js';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- admin access gate ----------
+  function checkAdminAccess(){
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('admin') === '1'){
+      document.getElementById('viewSwitcher').style.display = 'flex';
+      document.getElementById('eventTitle').setAttribute('contenteditable', 'true');
+    } else {
+      document.getElementById('eventTitle').setAttribute('contenteditable', 'false');
+    }
+  }
+
+  // ---------- wire up ----------
+  document.getElementById('btnGuest').addEventListener('click', showGuest);
+  document.getElementById('btnAdmin').addEventListener('click', showAdmin);
+  document.getElementById('saveListBtn').addEventListener('click', saveListAction);
+  document.getElementById('downloadDataBtn').addEventListener('click', downloadGuestData);
+  document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+  document.getElementById('genQrBtn').addEventListener('click', generateQr);
+  document.getElementById('eventTitle').addEventListener('blur', e=> saveTitle(e.target.textContent.trim()));
+  document.getElementById('submitRegBtn').addEventListener('click', submitRegistration);
+  document.getElementById('regBranch').addEventListener('keydown', e=>{ if(e.key==='Enter') submitRegistration(); });
+
+  // ---------- input restrictions ----------
+  document.getElementById('regStaffId').addEventListener('input', e=>{
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+  });
+  document.getElementById('regBranch').addEventListener('input', e=>{
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+  });
+  document.getElementById('regName').addEventListener('input', e=>{
+    e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+  });
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveConfig);
+
+  loadList();
+  loadTitle();
+  loadConfig();
+  checkAdminAccess();
+})();
+</script>
+
+</body>
+</html>
