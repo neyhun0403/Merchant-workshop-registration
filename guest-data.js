@@ -110,8 +110,8 @@ window.EMBEDDED_GUESTS = [
     "table": "3"
   },
   {
-    "id": "26400",
-    "name": "HUN Seney",
+    "id": "4560",
+    "name": "MAK Davy",
     "table": "3"
   },
   {
@@ -335,8 +335,8 @@ window.EMBEDDED_GUESTS = [
     "table": "15"
   },
   {
-    "id": "9062",
-    "name": "IEB Vannda",
+    "id": "11580",
+    "name": "VON Samnang",
     "table": "15"
   },
   {
@@ -535,8 +535,13 @@ window.EMBEDDED_GUESTS = [
     "table": "24"
   },
   {
-    "id": "3312",
-    "name": "SOM Saksamret",
+    "id": "19689",
+    "name": "MAO Socheat",
+    "table": "24"
+  },
+  {
+    "id": "5633",
+    "name": "CHAN Socheat",
     "table": "24"
   },
   {
@@ -547,11 +552,6 @@ window.EMBEDDED_GUESTS = [
   {
     "id": "3643",
     "name": "THAN Nhak",
-    "table": "24"
-  },
-  {
-    "id": "15981",
-    "name": "KONG Meardey",
     "table": "24"
   },
   {
@@ -575,8 +575,8 @@ window.EMBEDDED_GUESTS = [
     "table": "25"
   },
   {
-    "id": "11580",
-    "name": "VON Samnang",
+    "id": "9062",
+    "name": "IEB Vannda",
     "table": "25"
   },
   {
@@ -600,43 +600,43 @@ window.EMBEDDED_GUESTS = [
     "table": "25"
   },
   {
-    "id": "9866",
-    "name": "MOENG Phors",
+    "id": "26750",
+    "name": "PHORN Sophanna",
     "table": "26"
   },
   {
-    "id": "11159",
-    "name": "NAK Chanthavy",
+    "id": "13184",
+    "name": "THORN Chhorng",
     "table": "26"
   },
   {
-    "id": "6904",
-    "name": "NHEK Anann",
+    "id": "13915",
+    "name": "CHHOEM Sreyneang",
     "table": "26"
   },
   {
-    "id": "12044",
-    "name": "PHOEM Yong",
+    "id": "12102",
+    "name": "LY Hokkimeng",
     "table": "26"
   },
   {
-    "id": "9945",
-    "name": "HON Samath",
+    "id": "6626",
+    "name": "PHATH Chaochit",
     "table": "26"
   },
   {
-    "id": "22292",
-    "name": "OEURN Srey net",
+    "id": "6833",
+    "name": "SIENG Ratha",
     "table": "26"
   },
   {
-    "id": "21256",
-    "name": "VA Nika",
+    "id": "8940",
+    "name": "SAN Pheak",
     "table": "26"
   },
   {
-    "id": "11958",
-    "name": "DUCH Sophea",
+    "id": "9350",
+    "name": "LY Sokmeng",
     "table": "26"
   },
   {
@@ -700,8 +700,8 @@ window.EMBEDDED_GUESTS = [
     "table": "34"
   },
   {
-    "id": "3148",
-    "name": "RONN Sotharith",
+    "id": "3421",
+    "name": "PHAT Borey",
     "table": "34"
   },
   {
@@ -985,8 +985,8 @@ window.EMBEDDED_GUESTS = [
     "table": "48"
   },
   {
-    "id": "14349",
-    "name": "MAO Sodanel",
+    "id": "11584",
+    "name": "SOEM Bunthik",
     "table": "48"
   },
   {
@@ -1000,124 +1000,124 @@ window.EMBEDDED_GUESTS = [
     "table": "48"
   },
   {
-    "id": "26750",
-    "name": "PHORN Sophanna",
-    "table": "53"
+    "id": "9866",
+    "name": "MOENG Phors",
+    "table": "50"
   },
   {
-    "id": "13184",
-    "name": "THORN Chhorng",
-    "table": "53"
+    "id": "11159",
+    "name": "NAK Chanthavy",
+    "table": "50"
   },
   {
-    "id": "13915",
-    "name": "CHHOEM Sreyneang",
-    "table": "53"
+    "id": "6904",
+    "name": "NHEK Anann",
+    "table": "50"
   },
   {
-    "id": "12102",
-    "name": "LY Hokkimeng",
-    "table": "53"
+    "id": "12044",
+    "name": "PHOEM Yong",
+    "table": "50"
   },
   {
-    "id": "6626",
-    "name": "PHATH Chaochit",
-    "table": "53"
+    "id": "9945",
+    "name": "HON Samath",
+    "table": "50"
   },
   {
-    "id": "6833",
-    "name": "SIENG Ratha",
-    "table": "53"
+    "id": "22292",
+    "name": "OEURN Srey net",
+    "table": "50"
   },
   {
-    "id": "8940",
-    "name": "SAN Pheak",
-    "table": "53"
+    "id": "21256",
+    "name": "VA Nika",
+    "table": "50"
   },
   {
-    "id": "9350",
-    "name": "LY Sokmeng",
-    "table": "53"
+    "id": "11958",
+    "name": "DUCH Sophea",
+    "table": "50"
   },
   {
     "id": "5113",
     "name": "YUN Narin",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "5670",
     "name": "KRY Naro",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "23024",
     "name": "NET Chanchhaiya",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "4801",
     "name": "CHHUM Sokkheang",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "6445",
     "name": "NOUV Chanbora",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "11932",
     "name": "TAING Lyguech",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "4384",
     "name": "KONG Sotheara",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "5474",
     "name": "KAN Chantouch",
-    "table": "51"
+    "table": "52"
   },
   {
     "id": "9834",
     "name": "TIM Kimsin",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "3258",
     "name": "OEUNG Sreypech",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "19443",
     "name": "VUTHY Khemrypreyda",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "6122",
     "name": "TOCH Ratha",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "12109",
     "name": "LIM Nimol",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "21006",
     "name": "SENG Rathanak",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "4642",
     "name": "NIN Seanghoun",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "3431",
     "name": "MAN Hammath",
-    "table": "52"
+    "table": "53"
   },
   {
     "id": "3955",
@@ -1282,82 +1282,82 @@ window.EMBEDDED_GUESTS = [
   {
     "id": "3532",
     "name": "KUN Kanha",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "3358",
     "name": "SAY Sada",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "4460",
     "name": "SOK Srey Mom",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "6736",
     "name": "NY Kaneka",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "21143",
     "name": "ENG Kim Hong",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "7446",
     "name": "SAMBAN Sokunthea",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "18388",
     "name": "CHHEAV Veymouy",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "21847",
     "name": "SOK Cheng",
-    "table": "62"
+    "table": "63"
   },
   {
     "id": "10989",
     "name": "SAO Rachana",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "8447",
     "name": "LY Chhoukvatey",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "5072",
     "name": "DIANG Sreypouv",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "7987",
     "name": "VAT Leng Rong",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "19653",
     "name": "YORT Ting Huy",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "22218",
     "name": "DARAVONG Vorlayvan",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "10685",
     "name": "OEUNG Siloeung",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "17337",
     "name": "SUN Sitha",
-    "table": "54"
+    "table": "64"
   },
   {
     "id": "3068",
@@ -1495,18 +1495,18 @@ window.EMBEDDED_GUESTS = [
     "table": "12"
   },
   {
-    "id": "19689",
-    "name": "MAO Socheat",
+    "id": "3312",
+    "name": "SOM Saksamret",
     "table": "12"
   },
   {
-    "id": "5633",
-    "name": "CHAN Socheat",
+    "id": "15981",
+    "name": "KONG Meardey",
     "table": "12"
   },
   {
-    "id": "3421",
-    "name": "PHAT Borey",
+    "id": "3148",
+    "name": "RONN Sotharith",
     "table": "12"
   },
   {
@@ -1755,8 +1755,8 @@ window.EMBEDDED_GUESTS = [
     "table": "30"
   },
   {
-    "id": "5659",
-    "name": "SRUOCH Roeun",
+    "id": "6860",
+    "name": "RUN Chantha",
     "table": "30"
   },
   {
@@ -2402,72 +2402,67 @@ window.EMBEDDED_GUESTS = [
   {
     "id": "7950",
     "name": "LON Mao",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "5168",
     "name": "NGOV Chansomalin",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "4698",
     "name": "THAI Someth",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "5265",
     "name": "LAY Choudy",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "26209",
     "name": "SAN Sokreangsey",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "22992",
     "name": "MEAS Kanha",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "15360",
     "name": "SOK Koeung",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "5257",
     "name": "SOK Lida",
-    "table": "50"
+    "table": "51"
   },
   {
     "id": "25287",
     "name": "BUN Bona",
-    "table": "64"
+    "table": "54"
   },
   {
     "id": "5856",
     "name": "SUM Ratana",
-    "table": "64"
+    "table": "54"
   },
   {
     "id": "8903",
     "name": "VA Sythong",
-    "table": "64"
+    "table": "54"
   },
   {
     "id": "7279",
     "name": "ITH Saly",
-    "table": "64"
-  },
-  {
-    "id": "7160",
-    "name": "SREY Phearom",
-    "table": "64"
+    "table": "54"
   },
   {
     "id": "6335",
     "name": "HUY Sim",
-    "table": "64"
+    "table": "54"
   },
   {
     "id": "20038",
@@ -2592,42 +2587,42 @@ window.EMBEDDED_GUESTS = [
   {
     "id": "17037",
     "name": "IM Kimann",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "6871",
     "name": "THONG Phannet",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "20502",
     "name": "MON Mary",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "16178",
     "name": "RONG Sotheary",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "21142",
     "name": "SOTH Kosal",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "7242",
     "name": "KONG Yukhieng",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "4202",
     "name": "RAY Kimlin",
-    "table": "63"
+    "table": "62"
   },
   {
     "id": "4665",
     "name": "MAO Ponlok",
-    "table": "63"
+    "table": "62"
   }
 ];
 window.EMBEDDED_CONFIG = {
