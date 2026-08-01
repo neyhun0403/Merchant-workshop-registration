@@ -110,8 +110,8 @@ window.EMBEDDED_GUESTS = [
     "table": "3"
   },
   {
-    "id": "4560",
-    "name": "MAK Davy",
+    "id": "26400",
+    "name": "HUN Seney",
     "table": "3"
   },
   {
@@ -1755,8 +1755,8 @@ window.EMBEDDED_GUESTS = [
     "table": "30"
   },
   {
-    "id": "6860",
-    "name": "RUN Chantha",
+    "id": "5659",
+    "name": "SRUOCH Roeun",
     "table": "30"
   },
   {
@@ -2321,7 +2321,7 @@ window.EMBEDDED_GUESTS = [
   },
   {
     "id": "24044",
-    "name": "OEUN Ketya",
+    "name": "SOKK Kunthea",
     "table": "47"
   },
   {
@@ -2462,6 +2462,16 @@ window.EMBEDDED_GUESTS = [
   {
     "id": "6335",
     "name": "HUY Sim",
+    "table": "54"
+  },
+  {
+    "id": "14349",
+    "name": "MAO Sodanel",
+    "table": "54"
+  },
+  {
+    "id": "7160",
+    "name": "SREY Phearom",
     "table": "54"
   },
   {
